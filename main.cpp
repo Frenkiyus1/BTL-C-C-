@@ -311,7 +311,7 @@ void laikep()
 }
 
 int main() {
-    //g++ main.cpp -o app.exe
+    //g++ main.cpp -o VBank.exe - chay trong terminal de update exe 
 
     while (1)
     {
