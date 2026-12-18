@@ -296,9 +296,30 @@ void laikep()
 {
     double goc, lai;
     int nam;
-    cout << "Nhap so tien goc (VND): "; cin >> goc;
-    cout << "Nhap lai suat (%/nam) : "; cin >> lai;
-    cout << "Nhap so nam gui       : "; cin >> nam;
+    cout << "Nhap so tien goc (VND): ";
+    while (!(cin >> goc)) {
+        cin.clear();
+        cin.ignore(10000, '\n');
+        cout << ">> [!] So tien khong hop le! Nhap lai: ";
+    }
+
+    cout << "Nhap lai suat (%/nam) : ";
+    while (1) {
+        if (cin >> lai) {
+            while (cin.peek() == ' ' || cin.peek() == '\t' || cin.peek() == '%') cin.ignore();
+            if (cin.peek() == '\n' || cin.peek() == EOF) break;
+        }
+        cin.clear();
+        cin.ignore(10000, '\n');
+        cout << ">> [!] Lai suat khong hop le! Nhap lai (%/nam): ";
+    }
+
+    cout << "Nhap so nam gui       : ";
+    while (!(cin >> nam)) {
+        cin.clear();
+        cin.ignore(10000, '\n');
+        cout << ">> [!] So nam khong hop le! Nhap lai: ";
+    }
 
     cout << "\n+-------+------------------------+\n";
     cout << "|  Nam  |     Tong Tai San       |\n";
