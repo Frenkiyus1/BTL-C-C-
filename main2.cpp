@@ -11,9 +11,8 @@ long long docSo() {
     while (true) {
         cin >> s;
         if (!s.empty()) {
-            int batDau = (s[0] == '-') ? 1 : 0;
-            bool hopLe = (batDau < (int)s.size());
-            for (int i = batDau; i < (int)s.size(); i++) {
+            bool hople = 1;
+            for (int i = 0; i < (int)s.size(); i++) {
                 if (s[i] < '0' || s[i] > '9') {
                     hopLe = false;
                     break;
