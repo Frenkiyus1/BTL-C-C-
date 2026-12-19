@@ -6,6 +6,25 @@
 
 using namespace std;
 
+long long docSo() {
+    string s;
+    while (true) {
+        cin >> s;
+        if (!s.empty()) {
+            int start = (s[0] == '-') ? 1 : 0;
+            bool hopLe = (start < (int)s.size());
+            for (int i = start; i < (int)s.size(); i++) {
+                if (s[i] < '0' || s[i] > '9') {
+                    hopLe = false;
+                    break;
+                }
+            }
+            if (hopLe && s.size() <= 18) return stoll(s);
+        }
+        cout << ">> [!] Thong tin khong hop le! Nhap lai: ";
+    }
+}
+
 class TaiKhoan {
 private:
     string user, pass, stk, mail, sdt;
@@ -33,26 +52,30 @@ public:
     }
 
     static string dep(long long n) {
-        string s = to_string(n);
+        bool am = (n < 0);
+        unsigned long long val = am ? static_cast<unsigned long long>(-(n + 1)) + 1ULL
+                                    : static_cast<unsigned long long>(n);
+        string s = to_string(val);
         string res = "";
         int dem = 0;
 
-        for (int i = s.size() - 1; i >= 0; i--) {
+        for (int i = (int)s.size() - 1; i >= 0; i--) {
             res = s[i] + res;
             dem++;
             if (dem % 3 == 0 && i > 0) {
                 res = "," + res;
             }
         }
-        return res;
+        return am ? ("-" + res) : res;
     }
 
     void giaodien() {
+        string mask(pass.size(), '*');
         cout << "\n+------------------------------------------+\n";
         cout << "|           THONG TIN TAI KHOAN            |\n";
         cout << "+------------------------------------------+\n";
         cout << "  Ten dang nhap : " << user << "\n";
-        cout << "  Mat khau      : " << pass << "\n";
+        cout << "  Mat khau      : " << mask << "\n";
         cout << "  So tai khoan  : " << stk << "\n";
         cout << "  So du         : " << dep(tien) << " VND\n";
         cout << "  Email         : " << mail << "\n";
@@ -63,7 +86,7 @@ public:
     void doimk() {
         int doi;
         cout << "Ban muon doi mat khau khong? (1: Co / 0: Khong): ";
-        cin >> doi;
+        doi = (int)docSo();
         if (doi == 1) {
             cout << "Nhap mat khau moi: ";
             cin >> pass;
@@ -74,10 +97,12 @@ public:
     void naptien() {
         long long soTien;
         cout << "Nhap so tien muon nap (VND): ";
-        cin >> soTien;
+        soTien = docSo();
         if (soTien > 0) {
             tien += soTien;
             cout << ">> [OK] Nap thanh cong " << dep(soTien) << " VND!\n";
+        } else {
+            cout << ">> [!] So tien phai lon hon 0!\n";
         }
     }
 
@@ -89,12 +114,12 @@ public:
     void ruttien() {
         long long soTien;
         cout << "Nhap so tien muon rut: ";
-        cin >> soTien;
+        soTien = docSo();
         if (soTien > 0 && soTien <= tien) {
             tien -= soTien;
             cout << ">> [OK] Rut thanh cong " << dep(soTien) << " VND!\n";
         } else {
-            cout << ">> [!] So du khong du!\n";
+            cout << ">> [!] So du khong du hoac so tien khong hop le!\n";
         }
     }
 };
@@ -142,12 +167,19 @@ public:
             fInit.close();
             fileDoc.open("data.csv");
         }
-        while (getline(fileDoc, tk[soLuong].user, ',') && getline(fileDoc, tk[soLuong].pass, ',') &&
-               getline(fileDoc, tk[soLuong].stk, ',')  && getline(fileDoc, tempTien, ',') &&
-               getline(fileDoc, tk[soLuong].mail, ',') && getline(fileDoc, tk[soLuong].sdt)) {
+        TaiKhoan tmp;
+        while (soLuong < 50 &&
+               getline(fileDoc, tmp.user, ',') && getline(fileDoc, tmp.pass, ',') &&
+               getline(fileDoc, tmp.stk, ',')  && getline(fileDoc, tempTien, ',') &&
+               getline(fileDoc, tmp.mail, ',') && getline(fileDoc, tmp.sdt)) {
             if (!tempTien.empty()) {
-                tk[soLuong].tien = stoll(tempTien);
-                soLuong++;
+                try {
+                    tmp.tien = stoll(tempTien);
+                    tk[soLuong] = tmp;
+                    soLuong++;
+                } catch (...) {
+                    continue;
+                }
             }
         }
         fileDoc.close();
@@ -181,7 +213,7 @@ public:
         cout << "|  [0] Thoat chuong trinh                                          |\n";
         cout << "====================================================================\n";
         cout << "Nhap lua chon: ";
-        cin >> chon;
+        chon = (int)docSo();
     }
 
     void ghide()
@@ -209,7 +241,21 @@ public:
 
     void tk2()
     {
-        cout << "Nhap ten dang nhap : "; cin >> tk[soLuong].user;
+        if (soLuong >= 50) {
+            cout << ">> [!] He thong da dat gioi han 50 tai khoan!\n";
+            id = -1;
+            return;
+        }
+        string u;
+        cout << "Nhap ten dang nhap : "; cin >> u;
+        for (int i = 0; i < soLuong; i++) {
+            if (tk[i].user == u) {
+                cout << ">> [!] Ten dang nhap da ton tai!\n";
+                id = -1;
+                return;
+            }
+        }
+        tk[soLuong].user = u;
         cout << "Nhap mat khau      : "; cin >> tk[soLuong].pass;
         cout << "Nhap email         : "; cin >> tk[soLuong].mail;
         cout << "Nhap so dien thoai : "; cin >> tk[soLuong].sdt;
@@ -254,40 +300,22 @@ public:
         cout << "|  [4] Chuyen tien                |  [0] Dang xuat                 |\n";
         cout << "====================================================================\n";
         cout << "Nhap lua chon: ";
-        cin >> chon1;
+        chon1 = (int)docSo();
     }
 
-    void giaodien()
-    {
-        tk[id].giaodien();
-    }
-
-    void doimk()
-    {
-        tk[id].doimk();
-    }
-
-    void naptien()
-    {
-        tk[id].naptien();
-    }
-
-    bool kt(string mk)
-    {
-        return tk[id].kt(mk);
-    }
-
-    void ruttien()
-    {
-        tk[id].ruttien();
-    }
+    void giaodien() { tk[id].giaodien(); }
+    void doimk() { tk[id].doimk(); }
+    void naptien() { tk[id].naptien(); }
+    bool kt(string mk) { return tk[id].kt(mk); }
+    void ruttien() { tk[id].ruttien(); }
 
     void cktien()
     {
         string stkNhan;
         long long soTien;
         cout << "Nhap STK nguoi nhan: "; cin >> stkNhan;
-        cout << "Nhap so tien chuyen: "; cin >> soTien;
+        cout << "Nhap so tien chuyen: ";
+        soTien = docSo();
 
         bool timThay = false;
         for (int i = 0; i < soLuong; i++) {
@@ -298,7 +326,7 @@ public:
                     tk[i].tien += soTien;
                     cout << ">> [OK] Chuyen thanh cong cho " << tk[i].user << "!\n";
                 } else {
-                    cout << ">> [!] So du khong du!\n";
+                    cout << ">> [!] So du khong du hoac so tien khong hop le!\n";
                 }
                 break;
             }
@@ -320,16 +348,23 @@ public:
         cout << "| [3] | Ha Noi - Singapore     | " << dep(gia3) << " VND |\n";
         cout << "+-----+------------------------+--------------------+\n";
         int tuyen, soVe;
-        cout << "Chon tuyen bay (1-3): "; cin >> tuyen;
-        cout << "Nhap so luong ve    : "; cin >> soVe;
+        cout << "Chon tuyen bay (1-3): ";
+        tuyen = (int)docSo();
+        cout << "Nhap so luong ve (1-50): ";
+        soVe = (int)docSo();
+        if (soVe <= 0 || soVe > 50) {
+            cout << ">> [!] So luong ve khong hop le!\n";
+            return;
+        }
 
         long long gia = 0;
         if (tuyen == 1) gia = gia1;
         else if (tuyen == 2) gia = gia2;
         else if (tuyen == 3) gia = gia3;
 
-        if (gia > 0 && soVe > 0 && tk[id].tien >= gia * soVe) {
-            tk[id].tien -= gia * soVe;
+        long long tongTien = gia * static_cast<long long>(soVe);
+        if (gia > 0 && tk[id].tien >= tongTien) {
+            tk[id].tien -= tongTien;
             cout << ">> [OK] Dat ve thanh cong! Ve da gui ve: " << tk[id].mail << "\n";
         } else {
             cout << ">> [!] So du khong du hoac chon sai!\n";
@@ -341,7 +376,11 @@ public:
         if (tk[id].tien >= 50000) {
             int soChon;
             cout << "Gia ve 50,000 VND. Chon 1 so (0 - 99): ";
-            cin >> soChon;
+            soChon = (int)docSo();
+            if (soChon < 0 || soChon > 99) {
+                cout << ">> [!] So chon phai tu 0 den 99! Huy giao dich.\n";
+                return;
+            }
             tk[id].tien -= 50000;
             soMayMan = stoi(random(0, 99, 0));
             cout << ">> Ket qua quay so: [ " << soMayMan << " ]\n";
@@ -361,7 +400,7 @@ public:
         double goc, lai;
         int nam;
         cout << "Nhap so tien goc (VND): ";
-        while (!(cin >> goc)) {
+        while (!(cin >> goc) || goc < 0) {
             cin.clear();
             cin.ignore(10000, '\n');
             cout << ">> [!] So tien khong hop le! Nhap lai: ";
@@ -379,17 +418,17 @@ public:
         }
 
         cout << "Nhap so nam gui       : ";
-        while (!(cin >> nam)) {
+        while (!(cin >> nam) || nam <= 0 || nam > 100) {
             cin.clear();
             cin.ignore(10000, '\n');
-            cout << ">> [!] So nam khong hop le! Nhap lai: ";
+            cout << ">> [!] So nam khong hop le (1-100)! Nhap lai: ";
         }
 
         cout << "\n+-------+------------------------+\n";
         cout << "|  Nam  |     Tong Tai San       |\n";
         cout << "+-------+------------------------+\n";
         for (int t = 1; t <= nam; t++) {
-            long long tong = goc * pow(1 + lai / 100, t);
+            long long tong = static_cast<long long>(goc * pow(1 + lai / 100, t));
             cout << "| Nam " << t << "\t| " << dep(tong) << " VND\n";
         }
         cout << "+-------+------------------------+\n";
@@ -414,6 +453,7 @@ int main() {
         }
         else if (vb.chon == 2) {
             vb.tk2();
+            if (vb.id == -1) continue;
             vb.ghide();
         }
         else if (vb.chon == 3) {
@@ -440,7 +480,11 @@ int main() {
             else if (vb.chon1 == 2) {
                 vb.naptien();
             }
-            else if (vb.chon1 >= 3 && vb.chon1 <= 7) {
+            else if (vb.chon1 == 7) {
+                vb.laikep();
+                continue;
+            }
+            else if (vb.chon1 >= 3 && vb.chon1 <= 6) {
                 string mk;
                 cout << "Nhap mat khau de xac nhan: ";
                 cin >> mk;
@@ -461,9 +505,6 @@ int main() {
                 }
                 else if (vb.chon1 == 6) {
                     vb.mayman();
-                }
-                else if (vb.chon1 == 7) {
-                    vb.laikep();
                 }
             }
             else {
