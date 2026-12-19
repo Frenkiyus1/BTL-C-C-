@@ -14,11 +14,11 @@ long long docSo() {
             bool hople = 1;
             for (int i = 0; i < (int)s.size(); i++) {
                 if (s[i] < '0' || s[i] > '9') {
-                    hopLe = false;
+                    hople = false;
                     break;
                 }
             }
-            if (hopLe && s.size() <= 18) return stoll(s);
+            if (hople && s.size() <= 18) return stoll(s);
         }
         cout << ">> [!] Thong tin khong hop le! Nhap lai: ";
     }
